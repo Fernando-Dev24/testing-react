@@ -30,7 +30,7 @@ export const products: Product[] = [
 ];
 
 export function setupShoppingCart() {
-  const { result } = renderHook(() => useShoppingCart(products));
+  const { result, rerender } = renderHook(() => useShoppingCart(products));
 
   async function addProductToCart(productId: string = "p1") {
     await act(async () => {
@@ -62,12 +62,23 @@ export function setupShoppingCart() {
     });
   }
 
+  async function addTwoUnitsAndRemoveOne(productId: string = "p1") {
+    await act(async () => {
+      result.current.addItem(productId);
+      result.current.addItem(productId);
+      result.current.decrementQuantity(productId);
+    });
+  }
+
   return {
+    products: products.map((prod) => ({ ...prod })),
     result,
+    rerender,
     addProductToCart,
     removeProductFromCart,
     incrementProductQuantity,
     decrementProductQuantity,
     clearCart,
+    addTwoUnitsAndRemoveOne,
   };
 }

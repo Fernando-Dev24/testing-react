@@ -9,10 +9,10 @@ export type CartItem = Product & {
   quantity: number;
 };
 
-export type CartState = {
-  items: CartItem[];
-  products: Product[];
-};
+export type CartState = Readonly<{
+  readonly items: CartItem[];
+  readonly products: Product[];
+}>;
 
 type CartAction =
   | { type: "ADD_ITEM"; payload: string }
@@ -21,7 +21,14 @@ type CartAction =
   | { type: "DECREMENT"; payload: string }
   | { type: "CLEAR"; payload: undefined };
 
-export function cartReducer(state: CartState, action: CartAction) {
+export function cartReducer(state: CartState, action: CartAction): CartState {
+  if (action.type === "CLEAR") {
+    return {
+      ...state,
+      items: [],
+    };
+  }
+
   const existingProd = state.products.find(
     (prod) => prod.id === action.payload,
   );
@@ -41,10 +48,14 @@ export function cartReducer(state: CartState, action: CartAction) {
       if (existingItemInCart) {
         return {
           ...state,
-          items: state.items.map((item) => ({
-            ...item,
-            quantity: Math.min(item.quantity + 1, existingProd.stock),
-          })),
+          items: state.items.map((item) => {
+            return item.id === existingItemInCart.id
+              ? {
+                  ...item,
+                  quantity: Math.min(item.quantity + 1, existingProd.stock),
+                }
+              : item;
+          }),
         };
       }
 
@@ -66,10 +77,14 @@ export function cartReducer(state: CartState, action: CartAction) {
       if (existingItemInCart) {
         return {
           ...state,
-          items: state.items.map((item) => ({
-            ...item,
-            quantity: Math.min(item.quantity + 1, existingProd.stock),
-          })),
+          items: state.items.map((item) => {
+            return item.id === existingItemInCart.id
+              ? {
+                  ...item,
+                  quantity: Math.min(item.quantity + 1, existingProd.stock),
+                }
+              : item;
+          }),
         };
       }
 
@@ -88,21 +103,15 @@ export function cartReducer(state: CartState, action: CartAction) {
 
         return {
           ...state,
-          items: state.items.map((item) => ({
-            ...item,
-            quantity: item.quantity - 1,
-          })),
+          items: state.items.map((item) => {
+            return item.id === existingItemInCart.id
+              ? { ...item, quantity: item.quantity - 1 }
+              : item;
+          }),
         };
       }
 
       return state;
-    }
-
-    case "CLEAR": {
-      return {
-        ...state,
-        items: [],
-      };
     }
 
     default:

@@ -2,7 +2,7 @@ import { useReducer } from "react";
 import { cartReducer, type Product } from "../reducers/shopping-cart-reducer";
 import type { CartItem } from "../services/shopping-cart";
 
-export type ShoppingCartResult = {
+export type ShoppingCartResult = Readonly<{
   items: CartItem[];
   totalItems: number;
   uniqueItems: number;
@@ -14,7 +14,7 @@ export type ShoppingCartResult = {
   incrementQuantity: (productId: string) => void;
   decrementQuantity: (productId: string) => void;
   clearCart: () => void;
-};
+}>;
 
 export function useShoppingCart(products: Product[]): ShoppingCartResult {
   const [state, dispatch] = useReducer(cartReducer, { items: [], products });
@@ -44,7 +44,7 @@ export function useShoppingCart(products: Product[]): ShoppingCartResult {
   }
 
   return {
-    items: state.items,
+    items: state.items.map((item) => ({ ...item })),
     uniqueItems,
     totalItems,
     totalPrice,
