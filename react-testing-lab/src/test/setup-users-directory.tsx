@@ -1,11 +1,9 @@
 import {
   render,
   screen,
-  // waitForElementToBeRemoved,
+  waitForElementToBeRemoved,
 } from "@testing-library/react";
 import { UserDirectory } from "../components/users-directory";
-
-// const ENDPOINT = "https://jsonplaceholder.typicode.com/users/";
 
 export function setupUsersDirectory() {
   render(<UserDirectory />);
@@ -15,17 +13,27 @@ export function setupUsersDirectory() {
     return screen.findByLabelText("loading");
   }
 
-  /* async function waitRemoveLoadingLabel() {
-    return await waitForElementToBeRemoved(() => {
-      return screen.queryByText("Cargando...");
-    });
+  async function waitRemoveLoadingLabel() {
+    await waitForElementToBeRemoved(() => screen.queryByLabelText("loading"));
   }
 
-  async function getUsersLabels() {
-    return await screen.findAllByRole("article", { name: "users" });
-  } */
+  async function getUsersContainer() {
+    return screen.queryByRole("article", { name: "users container" });
+  }
+
+  async function getUserItems() {
+    return screen.findAllByRole("region", { name: "user item" });
+  }
+
+  async function getEmptyStateMessage() {
+    return screen.findByText("No hay usuarios");
+  }
 
   return {
+    getEmptyStateMessage,
     getLoadingLabel,
+    getUsersContainer,
+    getUserItems,
+    waitRemoveLoadingLabel,
   };
 }

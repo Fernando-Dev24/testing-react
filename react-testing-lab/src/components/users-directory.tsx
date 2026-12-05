@@ -11,10 +11,10 @@ export const UserDirectory = () => {
       <h2>Usuarios</h2>
       <hr />
 
-      <article aria-label="users">
+      <article aria-label="user container">
         {users.length ? (
           users.map((user) => (
-            <div key={user.id}>
+            <div key={user.id} aria-label="user item" role="region">
               <p>{user.name}</p>
               <p>{user.email}</p>
             </div>

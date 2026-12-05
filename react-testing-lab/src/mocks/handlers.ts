@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { ENDPOINT } from "../core/services/user.service";
 
-const mockResponseExamples = [
+export const mockResponseExamples = [
   {
     id: 1,
     name: "Leanne Graham",
