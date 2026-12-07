@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { setupUsersDirectory } from "../test/setup-users-directory";
+import {
+  apiHandlers,
+  setupUsersDirectory,
+} from "../test/setup-users-directory";
 import { http, HttpResponse } from "msw";
 import { server } from "../mocks/server";
 import { mockResponseExamples } from "../mocks/handlers";
@@ -56,7 +59,7 @@ describe("Users Directory - Success states", () => {
   });
 });
 
-describe("Users Directory - Success states", () => {
+describe("Users Directory - Empty states", () => {
   it("should API returns an empty array", async () => {
     server.use(
       http.get(ENDPOINT, () => {
@@ -77,5 +80,41 @@ describe("Users Directory - Success states", () => {
 
     const { getEmptyStateMessage } = setupUsersDirectory();
     expect(await getEmptyStateMessage()).toBeInTheDocument();
+  });
+});
+
+describe("Users Directory - Error state", () => {
+  it("should API respond with an 500 error", async () => {
+    server.use(apiHandlers.errorWithStatus());
+
+    // se hace un await del expect, que rechaze la peticion y que devuelva un Error
+    await expect(() => userService.getUsers()).rejects.toThrow();
+  });
+
+  it("should render an Error message instead of users directory list", async () => {
+    server.use(apiHandlers.errorWithStatus());
+
+    const { getErrorMessage, getUsersContainer } = setupUsersDirectory();
+    const errorMessage = await getErrorMessage();
+
+    expect(errorMessage).toBeInTheDocument();
+    expect(await getUsersContainer()).not.toBeInTheDocument();
+  });
+});
+
+describe("Users Directory - Network error state", () => {
+  it("should API request fails without error status", async () => {
+    server.use(apiHandlers.networkError());
+
+    await expect(() => userService.getUsers()).rejects.toThrow();
+  });
+
+  it("should component handle network error correctly", async () => {
+    server.use(apiHandlers.networkError());
+
+    const { getErrorMessage, getUsersContainer } = setupUsersDirectory();
+
+    expect(await getErrorMessage()).toBeInTheDocument();
+    expect(await getUsersContainer()).not.toBeInTheDocument();
   });
 });

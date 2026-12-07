@@ -4,7 +4,12 @@ export const UserDirectory = () => {
   const { users, loading, error } = useUsers();
 
   if (loading) return <p aria-label="loading">Cargando...</p>;
-  if (error) return <p aria-label="error">{error.message}</p>;
+  if (error)
+    return (
+      <p aria-label="error" role="alert">
+        {error.message}
+      </p>
+    );
 
   return (
     <article>

@@ -4,6 +4,22 @@ import {
   waitForElementToBeRemoved,
 } from "@testing-library/react";
 import { UserDirectory } from "../components/users-directory";
+import { http, HttpResponse } from "msw";
+
+const ENDPOINT = "https://jsonplaceholder.typicode.com/users";
+
+export const apiHandlers = {
+  errorWithStatus: () => {
+    return http.get(ENDPOINT, () => {
+      return HttpResponse.json([], { status: 500 });
+    });
+  },
+  networkError: () => {
+    return http.get(ENDPOINT, () => {
+      return HttpResponse.error();
+    });
+  },
+};
 
 export function setupUsersDirectory() {
   render(<UserDirectory />);
@@ -29,7 +45,12 @@ export function setupUsersDirectory() {
     return screen.findByText("No hay usuarios");
   }
 
+  async function getErrorMessage() {
+    return screen.findByRole("alert", { name: "error" });
+  }
+
   return {
+    getErrorMessage,
     getEmptyStateMessage,
     getLoadingLabel,
     getUsersContainer,
